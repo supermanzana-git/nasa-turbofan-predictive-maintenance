@@ -78,7 +78,7 @@ def gradient_descent(x,y,w_0,alpha,epochs,imprimir,print_interval=500):
 # 4. Preprocesamiento de datos
 
 # Construir matriz X:
-df = pd.read_csv("Proyecto_01/Precio_de_vivienda.csv")
+df = pd.read_csv("Ejercicio A/Precio_de_vivienda.csv")
 X = df.iloc[:, :-1].values
 y = np.array(df.iloc[:, -1].values)
 
