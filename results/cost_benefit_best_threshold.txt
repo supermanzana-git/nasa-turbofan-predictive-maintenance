@@ -1,0 +1,18 @@
+Cost-benefit analysis
+=====================
+
+COST_TN = 0
+COST_FP = 5000
+COST_FN = 100000
+COST_TP = 10000
+
+Best threshold by minimum cost: 0.18
+Total cost: 21860000.00
+Expected cost per record: 2123.36
+Accuracy: 0.9017
+F1 Macro: 0.8492
+F1 Critical Class: 0.7602
+TN: 7679
+FP: 1004
+FN: 8
+TP: 1604
