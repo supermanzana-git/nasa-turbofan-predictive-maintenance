@@ -71,7 +71,7 @@ def gradient_descent_logistico(x,y,w_0,b_0,alpha,epochs,imprimir,print_interval=
 # 2,1 Variable objetivo binaria
 
 # Datos:
-df = pd.read_csv("Proyecto_01/Precio_de_vivienda.csv")
+df = pd.read_csv("Ejercicio A/Precio_de_vivienda.csv")
 y = np.array(df.iloc[:, -1].values)
 
 y_bin = (y>200000).astype(int)  # Variable binaria: 1 si el precio es mayor a 200,000, 0 en caso contrario
