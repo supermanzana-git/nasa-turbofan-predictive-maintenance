@@ -23,13 +23,13 @@ def loss(sigmoid,y):
 
 
 def gradiente_loss(sigmoid,y,x):
-    "Gradiente a partir de el binary cross entropy: dJ/dw = dj/dsigmoid * dsigmoid/dz * dz/dw"
+    "Gradiente a partir de el binary cross entropy: dJ/dw = (1/N) * dj/dsigmoid * dsigmoid/dz * dz/dw"
     dw = 0
     db = 0
     for i in range(len(y)):
         dw += (sigmoid[i] - y[i]) * x[i]
         db += (sigmoid[i] - y[i])
-    return dw, db
+    return dw / len(y), db / len(y)
 
 
 def gradient_descent_logistico(x,y,w_0,b_0,alpha,epochs,imprimir,print_interval=200):
@@ -337,3 +337,89 @@ print("-"*50)
 print(f"{'Verdadero':>15} {FN:>15} {TP:>15}")
 print(f"{'Premium':>15} {'':<15} {'':<15}")
 print("="*50)
+
+# ====== DECISION BOUNDARIES PARA CADA VARIABLE ======
+print("\n================= DECISION BOUNDARIES ==========================")
+
+# Re-entrenar para obtener los parámetros finales de cada variable
+print("\nCalculando Decision Boundaries...")
+w_hab, b_hab, _ = gradient_descent_logistico(x_norm_2, y_bin, w_0, b_0, LR, epochs, imprimir=False)
+w_ant, b_ant, _ = gradient_descent_logistico(x_norm_3, y_bin, w_0, b_0, LR, epochs, imprimir=False)
+w_dis, b_dis, _ = gradient_descent_logistico(x_norm_4, y_bin, w_0, b_0, LR, epochs, imprimir=False)
+
+# Crear figura con 3 subplots
+fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+
+# ========== HABITACIONES ==========
+# Generar rango de valores para la curva suave
+x_range_hab = np.linspace(x_norm_2.min() - 0.5, x_norm_2.max() + 0.5, 300)
+z_range_hab = z(x_range_hab, w_hab, b_hab)
+prob_range_hab = sigmoid(z_range_hab)
+
+# Graficar
+axes[0].scatter(x_norm_2[y_bin == 0], y_bin[y_bin == 0], alpha=0.6, c='blue', label='Estándar', s=80, marker='o')
+axes[0].scatter(x_norm_2[y_bin == 1], y_bin[y_bin == 1], alpha=0.6, c='red', label='Premium', s=80, marker='^')
+axes[0].plot(x_range_hab, prob_range_hab, 'g-', linewidth=3, label='Probabilidad (Sigmoide)')
+axes[0].axhline(y=0.5, color='black', linestyle='--', linewidth=2, label='Threshold (0.5)')
+axes[0].fill_between(x_range_hab, 0, prob_range_hab, alpha=0.2, color='green')
+axes[0].set_xlabel('Habitaciones (Normalizado)', fontsize=11)
+axes[0].set_ylabel('Probabilidad / Clase', fontsize=11)
+axes[0].set_title(f'Decision Boundary: Habitaciones\nw={w_hab:.4f}, b={b_hab:.4f}', fontsize=12)
+axes[0].legend(fontsize=9)
+axes[0].grid(True, alpha=0.3)
+axes[0].set_ylim(-0.1, 1.1)
+
+# ========== ANTIGÜEDAD ==========
+x_range_ant = np.linspace(x_norm_3.min() - 0.5, x_norm_3.max() + 0.5, 300)
+z_range_ant = z(x_range_ant, w_ant, b_ant)
+prob_range_ant = sigmoid(z_range_ant)
+
+axes[1].scatter(x_norm_3[y_bin == 0], y_bin[y_bin == 0], alpha=0.6, c='blue', label='Estándar', s=80, marker='o')
+axes[1].scatter(x_norm_3[y_bin == 1], y_bin[y_bin == 1], alpha=0.6, c='red', label='Premium', s=80, marker='^')
+axes[1].plot(x_range_ant, prob_range_ant, 'g-', linewidth=3, label='Probabilidad (Sigmoide)')
+axes[1].axhline(y=0.5, color='black', linestyle='--', linewidth=2, label='Threshold (0.5)')
+axes[1].fill_between(x_range_ant, 0, prob_range_ant, alpha=0.2, color='green')
+axes[1].set_xlabel('Antigüedad (Normalizado)', fontsize=11)
+axes[1].set_ylabel('Probabilidad / Clase', fontsize=11)
+axes[1].set_title(f'Decision Boundary: Antigüedad\nw={w_ant:.4f}, b={b_ant:.4f}', fontsize=12)
+axes[1].legend(fontsize=9)
+axes[1].grid(True, alpha=0.3)
+axes[1].set_ylim(-0.1, 1.1)
+
+# Anotación especial para antigüedad
+if w_ant > 0:
+    axes[1].text(0.5, 0.95, '⚠️ w > 0: Mayor antigüedad → Mayor P(Premium)', 
+                transform=axes[1].transAxes, fontsize=10, color='red', 
+                ha='center', va='top', bbox=dict(boxstyle='round', facecolor='yellow', alpha=0.7))
+
+# ========== DISTANCIA ==========
+x_range_dis = np.linspace(x_norm_4.min() - 0.5, x_norm_4.max() + 0.5, 300)
+z_range_dis = z(x_range_dis, w_dis, b_dis)
+prob_range_dis = sigmoid(z_range_dis)
+
+axes[2].scatter(x_norm_4[y_bin == 0], y_bin[y_bin == 0], alpha=0.6, c='blue', label='Estándar', s=80, marker='o')
+axes[2].scatter(x_norm_4[y_bin == 1], y_bin[y_bin == 1], alpha=0.6, c='red', label='Premium', s=80, marker='^')
+axes[2].plot(x_range_dis, prob_range_dis, 'g-', linewidth=3, label='Probabilidad (Sigmoide)')
+axes[2].axhline(y=0.5, color='black', linestyle='--', linewidth=2, label='Threshold (0.5)')
+axes[2].fill_between(x_range_dis, 0, prob_range_dis, alpha=0.2, color='green')
+axes[2].set_xlabel('Distancia (Normalizado)', fontsize=11)
+axes[2].set_ylabel('Probabilidad / Clase', fontsize=11)
+axes[2].set_title(f'Decision Boundary: Distancia\nw={w_dis:.4f}, b={b_dis:.4f}', fontsize=12)
+axes[2].legend(fontsize=9)
+axes[2].grid(True, alpha=0.3)
+axes[2].set_ylim(-0.1, 1.1)
+
+plt.tight_layout()
+plt.show()
+
+print("\n" + "="*70)
+print("ANÁLISIS DE DECISION BOUNDARIES:")
+print("="*70)
+print(f"\nHabitaciones: w={w_hab:.4f} (signo: {'POSITIVO' if w_hab > 0 else 'NEGATIVO'})")
+print(f"  → Mayor # habitaciones: {'AUMENTA P(Premium)' if w_hab > 0 else 'DISMINUYE P(Premium)'}")
+print(f"\nAntigüedad: w={w_ant:.4f} (signo: {'POSITIVO' if w_ant > 0 else 'NEGATIVO'})")
+print(f"  → Mayor antigüedad: {'AUMENTA P(Premium)' if w_ant > 0 else 'DISMINUYE P(Premium)'}")
+print(f"  → NOTA: Esto es OPUESTO a la regresión lineal (donde antigüedad disminuye precio)")
+print(f"\nDistancia: w={w_dis:.4f} (signo: {'POSITIVO' if w_dis > 0 else 'NEGATIVO'})")
+print(f"  → Mayor distancia: {'AUMENTA P(Premium)' if w_dis > 0 else 'DISMINUYE P(Premium)'}")
+print("="*70)
