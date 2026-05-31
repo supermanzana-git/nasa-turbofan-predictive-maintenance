@@ -388,7 +388,7 @@ axes[1].set_ylim(-0.1, 1.1)
 
 # Anotación especial para antigüedad
 if w_ant > 0:
-    axes[1].text(0.5, 0.95, '⚠️ w > 0: Mayor antigüedad → Mayor P(Premium)', 
+    axes[1].text(0.5, 0.95, ' w > 0: Mayor antigüedad → Mayor P(Premium)', 
                 transform=axes[1].transAxes, fontsize=10, color='red', 
                 ha='center', va='top', bbox=dict(boxstyle='round', facecolor='yellow', alpha=0.7))
 
